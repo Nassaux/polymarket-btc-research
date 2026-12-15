@@ -14,3 +14,4 @@ A selection of decisions, with the evidence behind each. Parameter values are le
 | 8 | Frequent (every few days) filter updates | Noise band at 30–55 trades per cell | Rejected: updates are batched |
 | 9 | Monitor API rate-limit headers and alert on them | The exchange moved to stricter enforcement | Added, with Telegram alerts |
 | 10 | Automate redeploys through CI | Weighed against keeping human judgment in the loop | Deferred: local log orchestrator plus review instead |
+| 11 | Require a test-period confidence bound and a permutation baseline before accepting a filter cell | Shuffled-outcome runs passed nearly as many cells as real data under the old "positive in both periods" gate | Kept: gate tightened, baseline run on every scan |

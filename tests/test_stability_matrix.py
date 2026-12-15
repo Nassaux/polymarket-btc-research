@@ -1,7 +1,12 @@
 import numpy as np
 import pandas as pd
 
-from src.research.stability_matrix import StabilityConfig, chronological_split, stability_matrix
+from src.research.stability_matrix import (
+    StabilityConfig,
+    chronological_split,
+    permutation_null,
+    stability_matrix,
+)
 from src.research.synthetic import generate_trades
 
 
@@ -32,3 +37,24 @@ def test_stable_requires_positive_in_both_periods():
     stable = cells[cells["stable"]]
     assert len(stable) > 0
     assert (stable["expectancy_train"] > 0).all() and (stable["expectancy_test"] > 0).all()
+
+
+def test_lower_bound_gate_rejects_noisy_positive_cells():
+    rng = np.random.default_rng(1)
+    n = 400
+    df = pd.DataFrame({"entry_time": pd.date_range("2026-01-01", periods=n, freq="h"),
+                       "a": np.zeros(n), "b": np.zeros(n)})
+    # Tiny positive mean buried in large noise: positive in both periods, not significant
+    df["pnl_pct"] = 0.5 + rng.normal(0, 60, n)
+    df.loc[df.index < 240, "pnl_pct"] += 1.0 - df.loc[df.index < 240, "pnl_pct"].mean()
+    df.loc[df.index >= 240, "pnl_pct"] += 1.0 - df.loc[df.index >= 240, "pnl_pct"].mean()
+    cells = stability_matrix(df, "a", "b", StabilityConfig(n_buckets=1, min_trades=10))
+    assert cells["naive_pass"].all()
+    assert not cells["stable"].any()
+
+
+def test_permutation_null_shape():
+    df = generate_trades(n=600)
+    null = permutation_null(df, ["btc_ret_300s", "realized_vol", "rsi_14"], StabilityConfig(), n_perm=5)
+    assert len(null) == 5
+    assert set(null.columns) == {"naive_pass", "stable"}

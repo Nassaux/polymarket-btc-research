@@ -41,7 +41,7 @@ def generate_trades(n: int = 6000, seed: int = 7) -> pd.DataFrame:
     )
 
     # Arbitrary planted edge: momentum in the direction of the trade, in calmer markets
-    edge = 0.04 * np.tanh(df["btc_ret_300s"] / 0.15) - 0.03 * (df["realized_vol"] - 0.85)
+    edge = 0.08 * np.tanh(df["btc_ret_300s"] / 0.15) - 0.06 * (df["realized_vol"] - 0.85)
     p_win = np.clip(df["entry_price"] + edge, 0.01, 0.99)
     win = rng.uniform(size=n) < p_win
 
